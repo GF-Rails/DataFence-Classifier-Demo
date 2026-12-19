@@ -13,7 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
-		<PackageReference Include="DataFenceGuardrails" Version="1.1.7" />
+		<PackageReference Include="DataFenceGuardrails" Version="1.1.8" />
   </ItemGroup>
 
   <ItemGroup>

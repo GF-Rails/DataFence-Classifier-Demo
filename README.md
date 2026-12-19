@@ -19,7 +19,7 @@ Classifier\
 		spm.model
 ```
 
-The project references the published `DataFenceGuardrails` NuGet package (version `1.1.7`), which supplies the Guardrails DLLs and their dependencies. Package page: [DataFenceGuardrails on NuGet](https://www.nuget.org/packages/DataFenceGuardrails/1.1.7). The sample uses the `DataFence.Guardrails` namespace. To use another published release, change the package version in `ClassifierSample.csproj` and confirm the sample APIs remain compatible.
+The project references the published `DataFenceGuardrails` NuGet package (version `1.1.8`), which supplies the Guardrails DLLs and their dependencies. Package page: [DataFenceGuardrails on NuGet](https://www.nuget.org/packages/DataFenceGuardrails/1.1.8). The sample uses the `DataFence.Guardrails` namespace. To use another published release, change the package version in `ClassifierSample.csproj` and confirm the sample APIs remain compatible.
 
 ## Run the local classifier
 
