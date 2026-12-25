@@ -1,7 +1,7 @@
-// DataFenceComponents.com Classifier Example
-// Template based on the ONNX classifier example in the DataFence Guardrails API documentation.
+// DotNetFence Classifier Example
+// Template based on the ONNX classifier example in the DotNetFence Guardrails API documentation.
 // This model-specific adapter loads the ProtectAI model and exposes IsAttack for the Guardrails classifier hook.
-// It is application code, not part of the DataFence Guardrails API; other models may need a different adapter.
+// It is application code, not part of the DotNetFence Guardrails API; other models may need a different adapter.
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
 using Microsoft.ML.Tokenizers;

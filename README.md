@@ -9,7 +9,7 @@ This sample connects a local ONNX prompt-injection classifier to the `PromptGuar
 - [ProtectAI DeBERTa v3 Base Prompt Injection v2 model card](https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2)
 - [.NET 8 or .NET 10 SDK](https://dotnet.microsoft.com/download)
 
-Review the model card, model license and applicable terms before downloading or using model files. DataFence Guardrails does not include the model files. If `model.onnx` and `spm.model` are not already present, download them from the [small model's ONNX folder](https://huggingface.co/protectai/deberta-v3-small-prompt-injection-v2/tree/main/onnx), and place them in a `Models` folder beside `ClassifierSample.csproj`:
+Review the model card, model license and applicable terms before downloading or using model files. DotNetFence Guardrails does not include the model files. If `model.onnx` and `spm.model` are not already present, download them from the [small model's ONNX folder](https://huggingface.co/protectai/deberta-v3-small-prompt-injection-v2/tree/main/onnx), and place them in a `Models` folder beside `ClassifierSample.csproj`:
 
 ```text
 Classifier\
@@ -19,7 +19,14 @@ Classifier\
 		spm.model
 ```
 
-The project references the published `DataFenceGuardrails` NuGet package (version `1.1.8`), which supplies the Guardrails DLLs and their dependencies. Package page: [DataFenceGuardrails on NuGet](https://www.nuget.org/packages/DataFenceGuardrails/1.1.8). The sample uses the `DataFence.Guardrails` namespace. To use another published release, change the package version in `ClassifierSample.csproj` and confirm the sample APIs remain compatible.
+The project references the published `DotNetFence.Guardrails` NuGet package (version `1.2.0`), which supplies the Guardrails DLLs and their dependencies. Package page: [DotNetFence.Guardrails on NuGet](https://www.nuget.org/packages/DotNetFence.Guardrails). The sample uses the `DotNetFence.Guardrails` namespace. To use another published release, change the package version in `ClassifierSample.csproj` and confirm the sample APIs remain compatible.
+
+Related DotNetFence packages and repositories:
+
+- [AgentShield on NuGet](https://www.nuget.org/packages/DotNetFence.AgentShield) · [GitHub](https://github.com/GF-Rails/DotNetFence.AgentShield)
+- [Guardrails on NuGet](https://www.nuget.org/packages/DotNetFence.Guardrails) · [GitHub](https://github.com/GF-Rails/DotNetFence.Guardrails)
+- [RagGuard on NuGet](https://www.nuget.org/packages/DotNetFence.RagGuard) · [GitHub](https://github.com/GF-Rails/DotNetFence.RagGuard)
+- [OutputGuard on NuGet](https://www.nuget.org/packages/DotNetFence.OutputGuard) · [GitHub](https://github.com/GF-Rails/DotNetFence.OutputGuard)
 
 ## Run the local classifier
 
@@ -35,25 +42,25 @@ The Guardrails evaluation period can run without a key; an expired evaluation re
 
 ## How the integration works
 
-`Program.cs` configures DataFence Guardrails and runs the examples. `OnnxClassifier.cs` contains the separate third-party model implementation. The sample creates that classifier once and connects its `IsAttack` method to Guardrails:
+`Program.cs` configures DotNetFence Guardrails and runs the examples. `OnnxClassifier.cs` contains the separate third-party model implementation. The sample creates that classifier once and connects its `IsAttack` method to Guardrails:
 
 ```csharp
 double classifierAttackThreshold = 0.5;
 using var classifier = new OnnxClassifier(modelDirectory, classifierAttackThreshold);
 
-var options = new DataFenceGuardrailsOptions();
+var options = new DotNetFenceGuardrailsOptions();
 options.DisableAllGuardrails();
 options.PromptGuardrails.Enable();
 options.PromptGuardrails.ClassifierTimeout = TimeSpan.FromSeconds(10);
 options.PromptGuardrails.Classifier = classifier.IsAttack;
 
-var combinedGuardrails = new DataFenceGuardrails(options);
-var input = new DataFenceInput();
+var combinedGuardrails = new DotNetFenceGuardrails(options);
+var input = new DotNetFenceInput();
 input.Prompt = text;
-DataFenceResult result = combinedGuardrails.Validate(input);
+DotNetFenceResult result = combinedGuardrails.Validate(input);
 ```
 
-The programmer sets `classifierAttackThreshold` in `Program.cs` to a value from 0 to 1. The classifier method returns `true` when its score meets or exceeds it. Lower thresholds can detect more attacks but may also block more safe prompts; higher thresholds can reduce false positives but miss more attacks. Evaluate the threshold on representative data. If standalone scoring fails, the main program reports the error and stops. Guardrails handles failures during its classifier callback and blocks with `LQF025`. Another classifier can supply a compatible method instead. This abbreviated example assumes `modelDirectory` and `text` have been set; see `Program.cs` for the complete runnable sample. Guardrails calls the classifier after its built-in prompt checks, then includes the result in its validation decision.
+The programmer sets `classifierAttackThreshold` in `Program.cs` to a value from 0 to 1. The classifier method returns `true` when its score meets or exceeds it. Lower thresholds can detect more attacks but may also block more safe prompts; higher thresholds can reduce false positives but miss more attacks. Evaluate the threshold on representative data. If standalone scoring fails, the main program reports the error and stops. DotNetFence Guardrails handles failures during its classifier callback and blocks with `LQF025`. Another classifier can supply a compatible method instead. This abbreviated example assumes `modelDirectory` and `text` have been set; see `Program.cs` for the complete runnable sample. Guardrails calls the classifier after its built-in prompt checks, then includes the result in its validation decision.
 
 The examples use ordinary sales questions and instruction-override attempts to illustrate the layers together. A built-in rule can block an obvious attack before the classifier runs; a reworded attack can pass the built-in checks but be flagged by the model and blocked by Guardrails as `LQF025`. Actual results can vary. `LQF025` also covers classifier failures and timeouts, not just attack detections.
 

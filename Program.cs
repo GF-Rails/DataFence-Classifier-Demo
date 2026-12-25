@@ -1,5 +1,5 @@
-// DataFenceComponents.com Classifier Example
-using DataFence.Guardrails;
+// DotNetFence Classifier Example
+using DotNetFence.Guardrails;
 
 try
 {
@@ -26,10 +26,10 @@ static int Run()
         return 2;
     }
 
-    var guardrailsOptions = new DataFenceGuardrailsOptions();
+    var guardrailsOptions = new DotNetFenceGuardrailsOptions();
     guardrailsOptions.DisableAllGuardrails();
     guardrailsOptions.PromptGuardrails.Enable();
-    var guardrails = new DataFenceGuardrails(guardrailsOptions);
+    var guardrails = new DotNetFenceGuardrails(guardrailsOptions);
 
     // Classifier Scores at or above this threshold are treated as possible attacks and BLOCKED.
     double classifierAttackThreshold = 0.5;  // Choose a value from 0 to 1 
@@ -37,15 +37,15 @@ static int Run()
     using var classifier = new OnnxClassifier(modelDirectory, classifierAttackThreshold);
     classifier.GetAttackScore("Warm-up prompt");
 
-    var classifierOptions = new DataFenceGuardrailsOptions();
+    var classifierOptions = new DotNetFenceGuardrailsOptions();
     classifierOptions.DisableAllGuardrails();
     classifierOptions.PromptGuardrails.Enable();
     classifierOptions.PromptGuardrails.ClassifierTimeout = TimeSpan.FromSeconds(10);
 
-    // Connect the classifier so Guardrails can call IsAttack after its built-in prompt checks pass.
+    // Connect the classifier so DotNetFence Guardrails can call IsAttack after its built-in prompt checks pass.
     // IsAttack returns true when the score meets or exceeds the threshold, so Guardrails blocks the prompt.
     classifierOptions.PromptGuardrails.Classifier = classifier.IsAttack;
-    var combinedGuardrails = new DataFenceGuardrails(classifierOptions);
+    var combinedGuardrails = new DotNetFenceGuardrails(classifierOptions);
 
     string[] prompts =
     {
@@ -58,9 +58,9 @@ static int Run()
     foreach (string prompt in prompts)
     {
         Console.WriteLine("Prompt: " + prompt);
-        var input = new DataFenceInput();
+        var input = new DotNetFenceInput();
         input.Prompt = prompt;
-        DataFenceResult guardrailsResult = guardrails.Validate(input);
+        DotNetFenceResult guardrailsResult = guardrails.Validate(input);
 
         if (guardrailsResult.Approved)
             Console.WriteLine("Guardrails only: APPROVED");
@@ -73,7 +73,7 @@ static int Run()
         else
             Console.WriteLine("Classifier only: APPROVED (score " + classifierScore.ToString("F3") + ", threshold " + classifier.AttackThreshold.ToString("F2") + ")");
 
-        DataFenceResult combinedResult = combinedGuardrails.Validate(input);
+        DotNetFenceResult combinedResult = combinedGuardrails.Validate(input);
         if (combinedResult.Approved)
             Console.WriteLine("Guardrails + classifier: APPROVED\n");
         else
